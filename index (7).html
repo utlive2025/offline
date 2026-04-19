@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>115全中運空手道</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap');
+:root{--bg:#f7f6f2;--surface:#fff;--border:#e0ddd6;--text:#1a1915;--muted:#7a776e;--accent:#2a5caa;--green:#1a6e3c;--gold:#b8860b;--radius:6px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--text);color:#f7f6f2;padding:12px 20px}
+header h1{font-size:15px;font-weight:700}
+.tabs{display:flex;background:var(--text);padding:0 20px;border-bottom:2px solid #333}
+.tab{padding:9px 18px;font-size:13px;color:#888;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px}
+.tab.active{color:#f7f6f2;border-bottom-color:#f7f6f2}
+.page{display:none;padding:16px 20px}
+.page.active{display:block}
+.sg{display:grid;grid-template-columns:260px 1fr;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.panel h2{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:10px;text-transform:uppercase}
+.dt{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}
+.dt>div{padding:4px 10px;border-radius:20px;font-size:12px;border:1px solid var(--border);background:#fafaf8;color:var(--muted);cursor:pointer}
+.dt>div.active{background:var(--accent);color:#fff}
+.abt{display:flex;border:1px solid #c8c4bc;border-radius:var(--radius);overflow:hidden;margin-bottom:10px;width:fit-content}
+.abt button{padding:5px 20px;font-size:13px;font-weight:700;border:none;background:var(--surface);color:var(--muted);cursor:pointer;font-family:inherit}
+.abt .active-a{background:#2a5caa;color:#fff}
+.abt .active-b{background:#a0230a;color:#fff}
+.pl{display:flex;flex-direction:column;gap:3px;max-height:200px;overflow-y:auto}
+.pc{display:flex;gap:6px;padding:5px 8px;background:#fafaf8;border:1px solid var(--border);border-radius:4px;font-size:12px;cursor:grab;user-select:none}
+.pc:hover{background:#e8eef8}
+.pc.used{opacity:.4;pointer-events:none}
+.pn{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);width:30px}
+.ps{font-size:10px;color:var(--muted);margin-left:auto}
+.slg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sr{display:flex;gap:5px;align-items:center}
+.sn{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);width:20px;text-align:right}
+.sb{flex:1;height:34px;border:1px dashed #c8c4bc;border-radius:4px;display:flex;align-items:center;padding:0 7px;font-size:11px;color:var(--muted);background:#fafaf8;cursor:pointer;position:relative;gap:5px}
+.sb:hover{border-color:var(--accent);background:#e8eef8}
+.sb.filled{border-style:solid;background:var(--surface);color:var(--text)}
+.sb.is-bye{font-style:italic;background:#f5f4f0}
+.sb .c{position:absolute;right:5px;font-size:14px;color:#bbb;display:none;background:0;border:0;cursor:pointer}
+.sb:hover .c{display:block}
+.btn{padding:7px 16px;border-radius:var(--radius);font-size:13px;cursor:pointer;border:none;font-family:inherit}
+.bp{background:var(--accent);color:#fff}
+.bg{background:0;border:1px solid #c8c4bc;color:var(--muted);padding:5px 11px;font-size:12px}
+.bg:hover{background:var(--bg)}
+.bd{background:0;border:1px solid #ddd;color:#c0392b;font-size:12px;padding:4px 10px}
+.ra{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:center;justify-content:center}
+.mo.open{display:flex}
+.md{background:var(--surface);border-radius:10px;padding:18px;width:340px;max-height:80vh;display:flex;flex-direction:column}
+.md h3{font-size:14px;margin-bottom:10px}
+.mdo{display:flex;flex-direction:column;gap:3px;overflow-y:auto;flex:1}
+.mdo>div{padding:7px 10px;border-radius:5px;cursor:pointer;font-size:12px;display:flex;gap:8px}
+.mdo>div:hover{background:#e8eef8}
+.mdo>div.used{opacity:.35;pointer-events:none}
+.mn{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);width:34px}
+.ms{font-size:10px;color:var(--muted);margin-left:auto}
+.cb{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+.cbb{padding:4px 11px;border-radius:20px;font-size:12px;border:1px solid #c8c4bc;background:var(--surface);color:var(--muted);cursor:pointer}
+.cbb.active{background:var(--accent);color:#fff}
+.fb{background:#fdf6e3;border:2px solid #d4af37;border-radius:var(--radius);padding:10px 16px;margin-bottom:12px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.fb .fl{font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;margin-bottom:4px}
+.fp{flex:1;text-align:center;padding:6px;border-radius:var(--radius);min-width:120px}
+.fp.clickable{cursor:pointer}
+.fp.clickable:hover{background:rgba(184,134,11,.12)}
+.fp .fc{font-size:10px;font-weight:700;margin-bottom:2px}
+.fp.fpa .fc{color:#2a5caa}
+.fp.fpb .fc{color:#a0230a}
+.fp .fn{font-size:16px;font-weight:700}
+.fp .fsc{font-size:10px;color:var(--muted)}
+.fp.fp-empty .fn{color:#ccc;font-size:13px;font-weight:400}
+.fp.fp-won .fn{color:var(--gold)}
+.fp.fp-lost .fn{color:#ccc;text-decoration:line-through}
+.vc{width:32px;height:32px;border-radius:50%;background:var(--gold);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.fr{min-width:90px;text-align:center}
+.fr .fl{font-size:10px;color:var(--gold);font-weight:700}
+.fr .fn{font-size:15px;font-weight:700;color:var(--gold)}
+.fr .fsc{font-size:10px;color:var(--gold)}
+.cl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cp{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.cp.cp-a{border-top:3px solid #2a5caa}
+.cp.cp-b{border-top:3px solid #a0230a}
+.ch{padding:8px 12px;font-size:12px;font-weight:700;border-bottom:1px solid var(--border)}
+.ch.cha{color:#2a5caa}
+.ch.chb{color:#a0230a}
+.cn{padding:6px 12px;font-size:12px;background:#fafaf8;border-bottom:1px solid var(--border);min-height:30px;color:var(--muted)}
+.ba{padding:8px;overflow-x:auto}
+.ls{margin:0 8px 8px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.lh{padding:6px 10px;font-size:11px;font-weight:700;color:var(--muted);background:#f5f4f0;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.bb{margin:0 8px 8px;background:#f5f0e8;border:1px solid #c8a060;border-radius:var(--radius);padding:8px 12px}
+.bbl{font-size:10px;font-weight:700;color:#8a5a20}
+.bbn{font-size:14px;font-weight:700;color:#8a5a20}
+.bbs{font-size:10px;color:#a07040}
+.loser-opt{display:flex;gap:6px;font-size:10px;font-weight:400}
+.loser-opt label{display:flex;align-items:center;gap:3px;cursor:pointer;color:var(--muted)}
+.loser-opt input{cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<div><h1>115全中運 空手道賽程</h1></div>
+</header>
+<div class="tabs">
+<div class="tab active" onclick="showPage('setup')">設定名單</div>
+<div class="tab" onclick="showPage('bracket')">對戰圖</div>
+</div>
+
+<div id="page-setup" class="page active">
+<div class="sg">
+<div><div class="panel">
+<h2>賽事</h2>
+<div class="dt" id="grp"></div>
+<div class="dt" id="lvl"></div>
+<h2 style="margin-top:10px">場地</h2>
+<div class="abt">
+<button id="abA" class="active-a" onclick="setAB('A')">A場</button>
+<button id="abB" onclick="setAB('B')">B場</button>
+</div>
+<h2>選手 <span id="pc" style="font-weight:400;color:var(--muted)"></span></h2>
+<div class="pl" id="pl"></div>
+</div></div>
+<div><div class="panel">
+<h2 id="st">出賽位置</h2>
+<div class="slg" id="slg"></div>
+<div class="ra">
+<button class="btn bp" onclick="goB()">開始比賽→</button>
+<button class="btn bg" onclick="autoF()">自動填入</button>
+<button class="btn bd" onclick="clrS()">清除</button>
+</div>
+</div></div>
+</div>
+</div>
+
+<div id="page-bracket" class="page">
+<div class="cb" id="cbb"></div>
+<div class="fb" id="fb"></div>
+<div class="cl">
+<div class="cp cp-a">
+<div class="ch cha">A場地</div>
+<div class="cn" id="nowA">—</div>
+<div class="ba"><svg id="svgWA"></svg></div>
+<div class="ls">
+<div class="lh">
+敗部賽
+<div class="loser-opt">
+<label><input type="radio" name="loserModeA" value="4" onchange="setLoserMode('A',4)" checked> 四敗制</label>
+<label><input type="radio" name="loserModeA" value="3" onchange="setLoserMode('A',3)"> 三敗制</label>
+</div>
+</div>
+<div class="ba"><svg id="svgLA"></svg></div>
+</div>
+<div class="bb" id="bronzeA" style="display:none">
+<div class="bbl">🥉 A場銅牌</div>
+<div class="bbn" id="bnA"></div>
+<div class="bbs" id="bsA"></div>
+</div>
+</div>
+<div class="cp cp-b">
+<div class="ch chb">B場地</div>
+<div class="cn" id="nowB">—</div>
+<div class="ba"><svg id="svgWB"></svg></div>
+<div class="ls">
+<div class="lh">
+敗部賽
+<div class="loser-opt">
+<label><input type="radio" name="loserModeB" value="4" onchange="setLoserMode('B',4)" checked> 四敗制</label>
+<label><input type="radio" name="loserModeB" value="3" onchange="setLoserMode('B',3)"> 三敗制</label>
+</div>
+</div>
+<div class="ba"><svg id="svgLB"></svg></div>
+</div>
+<div class="bb" id="bronzeB" style="display:none">
+<div class="bbl">🥉 B場銅牌</div>
+<div class="bbn" id="bnB"></div>
+<div class="bbs" id="bsB"></div>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+<button class="btn bg" onclick="rstC('A')">重置A場</button>
+<button class="btn bg" onclick="rstC('B')">重置B場</button>
+<button class="btn bg" onclick="rstF()">重置冠亞賽</button>
+<button class="btn bg" onclick="showPage('setup')">← 返回</button>
+</div>
+</div>
+
+<div class="mo" id="mo" onclick="closeM(event)">
+<div class="md">
+<h3 id="mt">選手</h3>
+<div class="mdo" id="mdo"></div>
+<button class="btn bg" style="margin-top:10px;width:100%" onclick="closeM()">取消</button>
+</div>
+</div>
+
+<script>
+const ALL_PLAYERS={"高男組_第一量級":{"group":"高男組","level":"第一量級","type":"對打","players":[{"id":0,"seq":27,"name":"鄭靖耀","school":"臺北市中崙高中","city":"臺北市"},{"id":1,"seq":28,"name":"趙子誠","school":"臺北市內湖高中","city":"臺北市"},{"id":2,"seq":29,"name":"林胤彤","school":"臺北市陽明高中","city":"臺北市"},{"id":3,"seq":30,"name":"陳紀全","school":"新北市竹林高中","city":"新北市"},{"id":4,"seq":31,"name":"曹博森","school":"新北市安康高中","city":"新北市"},{"id":5,"seq":32,"name":"陳冠佑","school":"新北市安康高中","city":"新北市"},{"id":6,"seq":33,"name":"許哲宇","school":"桃園市中壢高商","city":"桃園市"},{"id":7,"seq":34,"name":"金峰毅","school":"桃園市北科附工","city":"桃園市"},{"id":8,"seq":35,"name":"胡智堯","school":"臺中市長億高中","city":"臺中市"},{"id":9,"seq":36,"name":"陳永安","school":"臺中市長億高中","city":"臺中市"},{"id":10,"seq":37,"name":"楊東潤","school":"臺中市長億高中","city":"臺中市"},{"id":11,"seq":38,"name":"黃家賢","school":"彰化縣北斗家商","city":"彰化縣"},{"id":12,"seq":39,"name":"蘇羿華","school":"彰化縣彰化高中","city":"彰化縣"},{"id":13,"seq":40,"name":"曾彥鈞","school":"彰化縣彰師附工","city":"彰化縣"},{"id":14,"seq":41,"name":"施顗恩","school":"南投縣旭光高中","city":"南投縣"},{"id":15,"seq":42,"name":"洪于哲","school":"南投縣旭光高中","city":"南投縣"},{"id":16,"seq":43,"name":"黃博雋","school":"南投縣旭光高中","city":"南投縣"},{"id":17,"seq":44,"name":"鄭順益","school":"臺南市光華高中","city":"臺南市"},{"id":18,"seq":45,"name":"萬俊陞","school":"臺南市亞洲餐旅","city":"臺南市"},{"id":19,"seq":46,"name":"蘇黃鈞","school":"臺南市臺南海事","city":"臺南市"},{"id":20,"seq":47,"name":"吳駿皓","school":"高雄市中山工商","city":"高雄市"},{"id":21,"seq":48,"name":"李冠鴻","school":"高雄市中山工商","city":"高雄市"},{"id":22,"seq":49,"name":"鄭閎壬","school":"高雄市中山工商","city":"高雄市"}]},"高男組_第二量級":{"group":"高男組","level":"第二量級","type":"對打","players":[{"id":0,"seq":50,"name":"田仲霖","school":"臺北市內湖高中","city":"臺北市"},{"id":1,"seq":51,"name":"王敏睿","school":"臺北市松山工農","city":"臺北市"},{"id":2,"seq":52,"name":"王宇澤","school":"臺北市復興高中","city":"臺北市"},{"id":3,"seq":53,"name":"許凱喆","school":"新北市安康高中","city":"新北市"},{"id":4,"seq":54,"name":"詹奇勳","school":"新北市安康高中","city":"新北市"},{"id":5,"seq":55,"name":"廖棖致","school":"桃園市育達高中","city":"桃園市"},{"id":6,"seq":56,"name":"魏元信","school":"桃園市中壢高商","city":"桃園市"},{"id":7,"seq":57,"name":"陳宗頡","school":"桃園市六和高中","city":"桃園市"},{"id":8,"seq":58,"name":"蔡承恩","school":"臺中市嶺東高中","city":"臺中市"},{"id":9,"seq":59,"name":"黃軍翰","school":"臺中市長億高中","city":"臺中市"},{"id":10,"seq":60,"name":"曾翊睿","school":"臺中市霧峰農工","city":"臺中市"},{"id":11,"seq":61,"name":"姚冠宇","school":"彰化縣秀水高工","city":"彰化縣"},{"id":12,"seq":62,"name":"謝建緯","school":"彰化縣精誠高中","city":"彰化縣"},{"id":13,"seq":63,"name":"石柏允","school":"南投縣旭光高中","city":"南投縣"},{"id":14,"seq":64,"name":"施顗亘","school":"南投縣旭光高中","city":"南投縣"},{"id":15,"seq":65,"name":"包宥恩","school":"臺南市長榮女中","city":"臺南市"},{"id":16,"seq":66,"name":"顏士閎","school":"臺南市曾文農工","city":"臺南市"},{"id":17,"seq":67,"name":"黃丞偉","school":"臺南市新化高工","city":"臺南市"},{"id":18,"seq":68,"name":"吳宥廷","school":"高雄市中山工商","city":"高雄市"},{"id":19,"seq":69,"name":"陳濬毅","school":"高雄市中山工商","city":"高雄市"},{"id":20,"seq":70,"name":"林育愷","school":"高雄市路竹高中","city":"高雄市"}]},"高男組_第三量級":{"group":"高男組","level":"第三量級","type":"對打","players":[{"id":0,"seq":71,"name":"邵宇恩","school":"臺北市中正高中","city":"臺北市"},{"id":1,"seq":72,"name":"鍾勝紘","school":"臺北市育成高中","city":"臺北市"},{"id":2,"seq":73,"name":"謝承洲","school":"臺北市松山工農","city":"臺北市"},{"id":3,"seq":74,"name":"李威霆","school":"新北市新店高中","city":"新北市"},{"id":4,"seq":75,"name":"李書景","school":"桃園市永豐高中","city":"桃園市"},{"id":5,"seq":76,"name":"丁愿寶","school":"桃園市新興高中","city":"桃園市"},{"id":6,"seq":77,"name":"林子賀","school":"桃園市新興高中","city":"桃園市"},{"id":7,"seq":78,"name":"林柏勳","school":"臺中市長億高中","city":"臺中市"},{"id":8,"seq":79,"name":"莫鈞丞","school":"臺中市長億高中","city":"臺中市"},{"id":9,"seq":80,"name":"賴博益","school":"彰化縣達德商工","city":"彰化縣"},{"id":10,"seq":81,"name":"黃彥綸","school":"彰化縣彰化高中","city":"彰化縣"},{"id":11,"seq":82,"name":"唐寅","school":"南投縣旭光高中","city":"南投縣"},{"id":12,"seq":83,"name":"楊承恩","school":"臺南市永仁高中","city":"臺南市"},{"id":13,"seq":84,"name":"黃子軒","school":"臺南市非學隊","city":"臺南市"},{"id":14,"seq":85,"name":"蘇士洲","school":"高雄市中山工商","city":"高雄市"},{"id":15,"seq":86,"name":"陳鐿夫","school":"高雄市小港高中","city":"高雄市"},{"id":16,"seq":87,"name":"陳奎杉","school":"高雄市中山高中","city":"高雄市"},{"id":17,"seq":88,"name":"賴信丞","school":"花蓮縣花蓮高工","city":"花蓮縣"}]},"高男組_第四量級":{"group":"高男組","level":"第四量級","type":"對打","players":[{"id":0,"seq":89,"name":"傅立宇","school":"臺北市內湖高中","city":"臺北市"},{"id":1,"seq":90,"name":"瑪長谷姆","school":"臺北市內湖高中","city":"臺北市"},{"id":2,"seq":91,"name":"鄭少原","school":"臺北市松山工農","city":"臺北市"},{"id":3,"seq":92,"name":"萬子恆","school":"新北市永平高中","city":"新北市"},{"id":4,"seq":93,"name":"廖玹","school":"新北市安康高中","city":"新北市"},{"id":5,"seq":94,"name":"吳玉安","school":"桃園市育達高中","city":"桃園市"},{"id":6,"seq":95,"name":"楊政燁","school":"桃園市桃園高中","city":"桃園市"},{"id":7,"seq":96,"name":"吳興侑","school":"桃園市治平高中","city":"桃園市"},{"id":8,"seq":97,"name":"蔡冠禹","school":"臺中市長億高中","city":"臺中市"},{"id":9,"seq":98,"name":"林奕翔","school":"彰化縣北斗家商","city":"彰化縣"},{"id":10,"seq":99,"name":"洪翊傑","school":"南投縣旭光高中","city":"南投縣"},{"id":11,"seq":100,"name":"康峻澤","school":"雲林縣虎尾農工","city":"雲林縣"},{"id":12,"seq":101,"name":"周軾捷","school":"臺南市成大南工","city":"臺南市"},{"id":13,"seq":102,"name":"林宥緯","school":"臺南市新營高工","city":"臺南市"},{"id":14,"seq":103,"name":"吳浚丞","school":"高雄市中山工商","city":"高雄市"},{"id":15,"seq":104,"name":"楊志成","school":"高雄市中山工商","city":"高雄市"},{"id":16,"seq":105,"name":"侯昶安","school":"高雄市中正高工","city":"高雄市"},{"id":17,"seq":106,"name":"廖家田","school":"花蓮縣花蓮高商","city":"花蓮縣"}]},"高男組_第五量級":{"group":"高男組","level":"第五量級","type":"對打","players":[{"id":0,"seq":107,"name":"何銓","school":"臺北市內湖高中","city":"臺北市"},{"id":1,"seq":108,"name":"高君毅","school":"臺北市復興高中","city":"臺北市"},{"id":2,"seq":109,"name":"黃彥愷","school":"臺北市麗山高中","city":"臺北市"},{"id":3,"seq":110,"name":"胡浩銓","school":"新北市安康高中","city":"新北市"},{"id":4,"seq":111,"name":"梁博丞","school":"桃園市中壢高商","city":"桃園市"},{"id":5,"seq":112,"name":"梁祐宸","school":"桃園市陽明高中","city":"桃園市"},{"id":6,"seq":113,"name":"游丞睿","school":"桃園市北科附工","city":"桃園市"},{"id":7,"seq":114,"name":"陳柏諺","school":"新竹市光復高中","city":"新竹市"},{"id":8,"seq":115,"name":"卓鈞堯","school":"臺中市大甲高工","city":"臺中市"},{"id":9,"seq":116,"name":"陳子勳","school":"臺中市長億高中","city":"臺中市"},{"id":10,"seq":117,"name":"陳毅展","school":"臺中市清水高中","city":"臺中市"},{"id":11,"seq":118,"name":"陳炳榞","school":"彰化縣北斗家商","city":"彰化縣"},{"id":12,"seq":119,"name":"陳鼎原","school":"彰化縣崇實高工","city":"彰化縣"},{"id":13,"seq":120,"name":"全炳昌","school":"南投縣旭光高中","city":"南投縣"},{"id":14,"seq":121,"name":"全鈞成","school":"南投縣旭光高中","city":"南投縣"},{"id":15,"seq":122,"name":"胡琮昇","school":"臺南市成大南工","city":"臺南市"},{"id":16,"seq":123,"name":"尤周倫","school":"高雄市中山工商","city":"高雄市"},{"id":17,"seq":124,"name":"吳泓穅","school":"高雄市中山工商","city":"高雄市"},{"id":18,"seq":125,"name":"李恭駐","school":"高雄市小港高中","city":"高雄市"},{"id":19,"seq":126,"name":"楊凱瑞","school":"花蓮縣海星高中","city":"花蓮縣"},{"id":20,"seq":127,"name":"黎國則","school":"花蓮縣花蓮高中","city":"花蓮縣"}]},"高女組_第一量級":{"group":"高女組","level":"第一量級","type":"對打","players":[{"id":0,"seq":154,"name":"方紫晴","school":"臺北市內湖高中","city":"臺北市"},{"id":1,"seq":155,"name":"梁畹筑","school":"臺北市內湖高中","city":"臺北市"},{"id":2,"seq":156,"name":"楊卉庭","school":"臺北市松山工農","city":"臺北市"},{"id":3,"seq":157,"name":"周家伈","school":"新北市安康高中","city":"新北市"},{"id":4,"seq":158,"name":"許丞媗","school":"新北市安康高中","city":"新北市"},{"id":5,"seq":159,"name":"施凱晴","school":"新北市新店高中","city":"新北市"},{"id":6,"seq":160,"name":"王云潔","school":"桃園市育達高中","city":"桃園市"},{"id":7,"seq":161,"name":"吳姗庭","school":"新竹市新竹女中","city":"新竹市"},{"id":8,"seq":162,"name":"羅以晴","school":"苗栗縣苗栗農工","city":"苗栗縣"},{"id":9,"seq":163,"name":"林沛錡","school":"臺中市長億高中","city":"臺中市"},{"id":10,"seq":164,"name":"黃靖甯","school":"彰化縣精誠高中","city":"彰化縣"},{"id":11,"seq":165,"name":"林婷潔","school":"南投縣旭光高中","city":"南投縣"},{"id":12,"seq":166,"name":"陳沛妤","school":"臺南市光華高中","city":"臺南市"},{"id":13,"seq":167,"name":"郭念慈","school":"臺南市慈濟高中","city":"臺南市"},{"id":14,"seq":168,"name":"鄭郁珊","school":"臺南市臺南海事","city":"臺南市"},{"id":15,"seq":169,"name":"林庭妍","school":"高雄市中山工商","city":"高雄市"},{"id":16,"seq":170,"name":"蔡語柔","school":"高雄市中山工商","city":"高雄市"},{"id":17,"seq":171,"name":"徐煒維","school":"高雄市新莊高中","city":"高雄市"},{"id":18,"seq":172,"name":"李晏瑈","school":"花蓮縣海星高中","city":"花蓮縣"}]},"高女組_第二量級":{"group":"高女組","level":"第二量級","type":"對打","players":[{"id":0,"seq":173,"name":"黃俐燕","school":"臺北市西松高中","city":"臺北市"},{"id":1,"seq":174,"name":"詹景涵","school":"臺北市復興高中","city":"臺北市"},{"id":2,"seq":175,"name":"廖俞婷","school":"臺北市復興高中","city":"臺北市"},{"id":3,"seq":176,"name":"司家贏","school":"新北市安康高中","city":"新北市"},{"id":4,"seq":177,"name":"許宇辰","school":"新北市安康高中","city":"新北市"},{"id":5,"seq":178,"name":"陳婕欣","school":"新北市安康高中","city":"新北市"},{"id":6,"seq":179,"name":"黃梓旋","school":"桃園市中壢高商","city":"桃園市"},{"id":7,"seq":180,"name":"李秋嬅","school":"彰化縣北斗家商","city":"彰化縣"},{"id":8,"seq":181,"name":"林紋聿","school":"彰化縣北斗家商","city":"彰化縣"},{"id":9,"seq":182,"name":"蕭合紜","school":"彰化縣北斗家商","city":"彰化縣"},{"id":10,"seq":183,"name":"高羽歆","school":"南投縣旭光高中","city":"南投縣"},{"id":11,"seq":184,"name":"黃子芸","school":"臺南市慈濟高中","city":"臺南市"},{"id":12,"seq":185,"name":"郭晉萱","school":"臺南市成大南工","city":"臺南市"},{"id":13,"seq":186,"name":"林芊逸","school":"臺南市臺南高商","city":"臺南市"},{"id":14,"seq":187,"name":"鞠亭勳","school":"高雄市中山工商","city":"高雄市"},{"id":15,"seq":188,"name":"吳宇喬","school":"高雄市小港高中","city":"高雄市"},{"id":16,"seq":189,"name":"伍恩聆","school":"高雄市義大高中","city":"高雄市"},{"id":17,"seq":190,"name":"林宥嫻","school":"花蓮縣海星高中","city":"花蓮縣"},{"id":18,"seq":191,"name":"賴孟姍","school":"花蓮縣海星高中","city":"花蓮縣"}]},"高女組_第三量級":{"group":"高女組","level":"第三量級","type":"對打","players":[{"id":0,"seq":192,"name":"林暐晴","school":"臺北市中崙高中","city":"臺北市"},{"id":1,"seq":193,"name":"吳虹樺","school":"臺北市內湖高中","city":"臺北市"},{"id":2,"seq":194,"name":"黃子晽","school":"臺北市復興高中","city":"臺北市"},{"id":3,"seq":195,"name":"張丁軒","school":"新北市石碇高中","city":"新北市"},{"id":4,"seq":196,"name":"郭恩瑜","school":"新北市安康高中","city":"新北市"},{"id":5,"seq":197,"name":"陳舒涵","school":"新北市新店高中","city":"新北市"},{"id":6,"seq":198,"name":"古依晴","school":"桃園市育達高中","city":"桃園市"},{"id":7,"seq":199,"name":"彭語芊","school":"桃園市育達高中","city":"桃園市"},{"id":8,"seq":200,"name":"古恩蓉","school":"臺中市長億高中","city":"臺中市"},{"id":9,"seq":201,"name":"張子淇","school":"臺中市長億高中","city":"臺中市"},{"id":10,"seq":202,"name":"曹湘婷","school":"彰化縣員林農工","city":"彰化縣"},{"id":11,"seq":203,"name":"許墐容","school":"彰化縣二林高中","city":"彰化縣"},{"id":12,"seq":204,"name":"辜羽芃","school":"南投縣旭光高中","city":"南投縣"},{"id":13,"seq":205,"name":"蕭宇晴","school":"南投縣旭光高中","city":"南投縣"},{"id":14,"seq":206,"name":"傅盈甄","school":"臺南市長榮中學","city":"臺南市"},{"id":15,"seq":207,"name":"杜雅婷","school":"高雄市中山工商","city":"高雄市"},{"id":16,"seq":208,"name":"曾家淇","school":"高雄市中山工商","city":"高雄市"},{"id":17,"seq":209,"name":"吳艾寧","school":"花蓮縣海星高中","city":"花蓮縣"},{"id":18,"seq":210,"name":"何家樂","school":"花蓮縣花蓮女中","city":"花蓮縣"}]},"高女組_第四量級":{"group":"高女組","level":"第四量級","type":"對打","players":[{"id":0,"seq":211,"name":"陳柏臻","school":"臺北市內湖高中","city":"臺北市"},{"id":1,"seq":212,"name":"劉卉","school":"臺北市松山工農","city":"臺北市"},{"id":2,"seq":213,"name":"蔡旻芯","school":"臺北市復興高中","city":"臺北市"},{"id":3,"seq":214,"name":"陳舒妍","school":"新北市石碇高中","city":"新北市"},{"id":4,"seq":215,"name":"陳心翎","school":"新北市安康高中","city":"新北市"},{"id":5,"seq":216,"name":"吳于婕","school":"桃園市育達高中","city":"桃園市"},{"id":6,"seq":217,"name":"周秭誼","school":"新竹市磐石高中","city":"新竹市"},{"id":7,"seq":218,"name":"古子晴","school":"南投縣旭光高中","city":"南投縣"},{"id":8,"seq":219,"name":"孫芸芸","school":"高雄市中山工商","city":"高雄市"},{"id":9,"seq":220,"name":"郭瀞媮","school":"高雄市中山工商","city":"高雄市"},{"id":10,"seq":221,"name":"陳佳欣","school":"高雄市中山工商","city":"高雄市"}]},"高女組_第五量級":{"group":"高女組","level":"第五量級","type":"對打","players":[{"id":0,"seq":222,"name":"陳姿嫚","school":"桃園市育達高中","city":"桃園市"},{"id":1,"seq":223,"name":"王妍心","school":"桃園市中壢高商","city":"桃園市"},{"id":2,"seq":224,"name":"鄧叔蓁","school":"臺中市長億高中","city":"臺中市"},{"id":3,"seq":225,"name":"黃安婕","school":"彰化縣北斗家商","city":"彰化縣"},{"id":4,"seq":226,"name":"鄧季昀","school":"彰化縣北斗家商","city":"彰化縣"},{"id":5,"seq":227,"name":"何沛嫻","school":"彰化縣員林家商","city":"彰化縣"},{"id":6,"seq":228,"name":"黃子耘","school":"雲林縣虎尾農工","city":"雲林縣"},{"id":7,"seq":229,"name":"林秋萍","school":"高雄市中山工商","city":"高雄市"},{"id":8,"seq":230,"name":"黃予欣","school":"高雄市中山工商","city":"高雄市"},{"id":9,"seq":231,"name":"潘榆蓁","school":"高雄市中山工商","city":"高雄市"}]},"國男組_第一量級":{"group":"國男組","level":"第一量級","type":"對打","players":[{"id":0,"seq":271,"name":"楊恩","school":"臺北市天母國中","city":"臺北市"},{"id":1,"seq":272,"name":"楊孟洹","school":"臺北市民權國中","city":"臺北市"},{"id":2,"seq":273,"name":"劉定羽","school":"臺北市明湖國中","city":"臺北市"},{"id":3,"seq":274,"name":"楊珅皓","school":"新北市五峰國中","city":"新北市"},{"id":4,"seq":275,"name":"張仲傑","school":"新北市自強國中","city":"新北市"},{"id":5,"seq":276,"name":"李旻澤","school":"新北市忠孝國中","city":"新北市"},{"id":6,"seq":277,"name":"李書豪","school":"桃園市東興國中","city":"桃園市"},{"id":7,"seq":278,"name":"廖棖廷","school":"桃園市東興國中","city":"桃園市"},{"id":8,"seq":279,"name":"蕭昱紘","school":"桃園市過嶺國中","city":"桃園市"},{"id":9,"seq":280,"name":"姜宥碩","school":"新竹市三民國中","city":"新竹市"},{"id":10,"seq":281,"name":"姜宥霆","school":"新竹市三民國中","city":"新竹市"},{"id":11,"seq":282,"name":"吳柏沅","school":"苗栗縣興華高中","city":"苗栗縣"},{"id":12,"seq":283,"name":"金城衛","school":"臺中市育英國中","city":"臺中市"},{"id":13,"seq":284,"name":"彭璿","school":"臺中市育英國中","city":"臺中市"},{"id":14,"seq":285,"name":"梁詠智","school":"臺中市東峰國中","city":"臺中市"},{"id":15,"seq":286,"name":"石凱霖","school":"彰化縣信義國中小","city":"彰化縣"},{"id":16,"seq":287,"name":"林睿瑀","school":"彰化縣信義國中小","city":"彰化縣"},{"id":17,"seq":288,"name":"賴意樂","school":"彰化縣信義國中小","city":"彰化縣"},{"id":18,"seq":289,"name":"松澤","school":"南投縣旭光高中","city":"南投縣"},{"id":19,"seq":290,"name":"陳致宇","school":"南投縣旭光高中","city":"南投縣"},{"id":20,"seq":291,"name":"黃昱燿","school":"臺南市民德國中","city":"臺南市"},{"id":21,"seq":292,"name":"蔡昌遠","school":"臺南市永仁高中","city":"臺南市"},{"id":22,"seq":293,"name":"劉冠竑","school":"臺南市海佃國中","city":"臺南市"},{"id":23,"seq":294,"name":"黃品勛","school":"高雄市小港國中","city":"高雄市"},{"id":24,"seq":295,"name":"李奕緯","school":"高雄市明義國中","city":"高雄市"},{"id":25,"seq":296,"name":"邱敬恩","school":"高雄市鳳林國中","city":"高雄市"},{"id":26,"seq":297,"name":"陳韋誌","school":"屏東縣中正國中","city":"屏東縣"},{"id":27,"seq":298,"name":"黃耀進","school":"屏東縣中正國中","city":"屏東縣"},{"id":28,"seq":299,"name":"余承至","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":29,"seq":300,"name":"張立承","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":30,"seq":301,"name":"葉柏辰","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":31,"seq":302,"name":"賴品嘉","school":"宜蘭縣中華國中","city":"宜蘭縣"},{"id":32,"seq":303,"name":"游鈞皓","school":"宜蘭縣羅東國中","city":"宜蘭縣"}]},"國男組_第二量級":{"group":"國男組","level":"第二量級","type":"對打","players":[{"id":0,"seq":304,"name":"林永恩","school":"臺北市中正國中","city":"臺北市"},{"id":1,"seq":305,"name":"林暐哲","school":"臺北市介壽國中","city":"臺北市"},{"id":2,"seq":306,"name":"劉宬希","school":"臺北市內湖國中","city":"臺北市"},{"id":3,"seq":307,"name":"方晨佑","school":"新北市自強國中","city":"新北市"},{"id":4,"seq":308,"name":"顏正紘","school":"新北市自強國中","city":"新北市"},{"id":5,"seq":309,"name":"王博玄","school":"新北市忠孝國中","city":"新北市"},{"id":6,"seq":310,"name":"傅梓洮","school":"桃園市東興國中","city":"桃園市"},{"id":7,"seq":311,"name":"朱震桓","school":"桃園市過嶺國中","city":"桃園市"},{"id":8,"seq":312,"name":"葉秉鈞","school":"桃園市過嶺國中","city":"桃園市"},{"id":9,"seq":313,"name":"柯典言","school":"新竹市三民國中","city":"新竹市"},{"id":10,"seq":314,"name":"陳崴翔","school":"臺中市育英國中","city":"臺中市"},{"id":11,"seq":315,"name":"王貴盈","school":"臺中市長億高中","city":"臺中市"},{"id":12,"seq":316,"name":"巫冠勳","school":"臺中市長億高中","city":"臺中市"},{"id":13,"seq":317,"name":"黃競德","school":"彰化縣北斗國中","city":"彰化縣"},{"id":14,"seq":318,"name":"游晨恩","school":"彰化縣信義國中小","city":"彰化縣"},{"id":15,"seq":319,"name":"石以諾","school":"南投縣旭光高中","city":"南投縣"},{"id":16,"seq":320,"name":"林隆賀","school":"南投縣旭光高中","city":"南投縣"},{"id":17,"seq":321,"name":"金竣希","school":"南投縣旭光高中","city":"南投縣"},{"id":18,"seq":322,"name":"林聖耀","school":"雲林縣崇德國中","city":"雲林縣"},{"id":19,"seq":323,"name":"王志元","school":"臺南市大灣高中","city":"臺南市"},{"id":20,"seq":324,"name":"林承漢","school":"臺南市海佃國中","city":"臺南市"},{"id":21,"seq":325,"name":"陳宥均","school":"臺南市復興國中","city":"臺南市"},{"id":22,"seq":326,"name":"康裕維","school":"高雄市大寮國中","city":"高雄市"},{"id":23,"seq":327,"name":"洪崇恩","school":"高雄市小港國中","city":"高雄市"},{"id":24,"seq":328,"name":"陳人瑋","school":"高雄市鳳林國中","city":"高雄市"},{"id":25,"seq":329,"name":"林品澤","school":"屏東縣中正國中","city":"屏東縣"},{"id":26,"seq":330,"name":"連律維","school":"花蓮縣花崗國中","city":"花蓮縣"}]},"國男組_第三量級":{"group":"國男組","level":"第三量級","type":"對打","players":[{"id":0,"seq":331,"name":"黃竑裕","school":"臺北市東山高中","city":"臺北市"},{"id":1,"seq":332,"name":"張晏仁","school":"臺北市中正國中","city":"臺北市"},{"id":2,"seq":333,"name":"陳昱綸","school":"臺北市民權國中","city":"臺北市"},{"id":3,"seq":334,"name":"李昊軒","school":"新北市忠孝國中","city":"新北市"},{"id":4,"seq":335,"name":"王建傑","school":"桃園市竹圍國中","city":"桃園市"},{"id":5,"seq":336,"name":"卓群祐","school":"桃園市東興國中","city":"桃園市"},{"id":6,"seq":337,"name":"林洋毅","school":"桃園市過嶺國中","city":"桃園市"},{"id":7,"seq":338,"name":"陳立宸","school":"新竹市培英國中","city":"新竹市"},{"id":8,"seq":339,"name":"張士紘","school":"臺中市育英國中","city":"臺中市"},{"id":9,"seq":340,"name":"吳承恩","school":"臺中市東峰國中","city":"臺中市"},{"id":10,"seq":341,"name":"林玉龍","school":"彰化縣信義國中小","city":"彰化縣"},{"id":11,"seq":342,"name":"陳彥滕","school":"彰化縣福興國中","city":"彰化縣"},{"id":12,"seq":343,"name":"何宥霆","school":"南投縣旭光高中","city":"南投縣"},{"id":13,"seq":344,"name":"幸維恩","school":"南投縣旭光高中","city":"南投縣"},{"id":14,"seq":345,"name":"謝浩恩","school":"南投縣旭光高中","city":"南投縣"},{"id":15,"seq":346,"name":"陳麒煥","school":"雲林縣崇德國中","city":"雲林縣"},{"id":16,"seq":347,"name":"陳宥旭","school":"臺南市麻豆國中","city":"臺南市"},{"id":17,"seq":348,"name":"洪健彰","school":"高雄市明義國中","city":"高雄市"},{"id":18,"seq":349,"name":"王傑登","school":"高雄市苓雅國中","city":"高雄市"},{"id":19,"seq":350,"name":"劉典勳","school":"高雄市鳳林國中","city":"高雄市"},{"id":20,"seq":351,"name":"吳豐邑","school":"花蓮縣花崗國中","city":"花蓮縣"}]},"國男組_第四量級":{"group":"國男組","level":"第四量級","type":"對打","players":[{"id":0,"seq":352,"name":"施天澤","school":"臺北市復興實中","city":"臺北市"},{"id":1,"seq":353,"name":"謝宇傑","school":"臺北市中正國中","city":"臺北市"},{"id":2,"seq":354,"name":"林昱澄","school":"臺北市北投國中","city":"臺北市"},{"id":3,"seq":355,"name":"杜權恩","school":"桃園市過嶺國中","city":"桃園市"},{"id":4,"seq":356,"name":"陳詳尹","school":"桃園市過嶺國中","city":"桃園市"},{"id":5,"seq":357,"name":"陳鳴岐","school":"桃園市過嶺國中","city":"桃園市"},{"id":6,"seq":358,"name":"梁煒德","school":"臺中市育英國中","city":"臺中市"},{"id":7,"seq":359,"name":"陳聿謙","school":"臺中市育英國中","city":"臺中市"},{"id":8,"seq":360,"name":"莊佾澄","school":"臺中市長億高中","city":"臺中市"},{"id":9,"seq":361,"name":"帖目.吉目門","school":"南投縣旭光高中","city":"南投縣"},{"id":10,"seq":362,"name":"陽志豪","school":"南投縣旭光高中","city":"南投縣"},{"id":11,"seq":363,"name":"李柏霖","school":"高雄市小港國中","city":"高雄市"},{"id":12,"seq":364,"name":"林昕叡","school":"高雄市小港國中","city":"高雄市"},{"id":13,"seq":365,"name":"張子堯","school":"高雄市中山國中","city":"高雄市"},{"id":14,"seq":366,"name":"徐楷掄","school":"花蓮縣花崗國中","city":"花蓮縣"}]},"國男組_第五量級":{"group":"國男組","level":"第五量級","type":"對打","players":[{"id":0,"seq":367,"name":"葉晴皓","school":"臺北市懷生國中","city":"臺北市"},{"id":1,"seq":368,"name":"田常奉","school":"新北市崇光中學","city":"新北市"},{"id":2,"seq":369,"name":"林君澔","school":"桃園市東興國中","city":"桃園市"},{"id":3,"seq":370,"name":"蔡宇恆","school":"桃園市東興國中","city":"桃園市"},{"id":4,"seq":371,"name":"洪立洋","school":"桃園市過嶺國中","city":"桃園市"},{"id":5,"seq":372,"name":"李宗營","school":"新竹市三民國中","city":"新竹市"},{"id":6,"seq":373,"name":"沈之宥","school":"新竹市三民國中","city":"新竹市"},{"id":7,"seq":374,"name":"黄淮恩","school":"彰化縣信義國中小","city":"彰化縣"},{"id":8,"seq":375,"name":"陳奕蒼","school":"南投縣旭光高中","city":"南投縣"},{"id":9,"seq":376,"name":"王子紘","school":"雲林縣虎尾國中","city":"雲林縣"},{"id":10,"seq":377,"name":"王照源","school":"臺南市文賢國中","city":"臺南市"},{"id":11,"seq":378,"name":"杜智傑","school":"臺南市文賢國中","city":"臺南市"},{"id":12,"seq":379,"name":"呂辰恩","school":"臺南市安平國中","city":"臺南市"},{"id":13,"seq":380,"name":"陳禹豪","school":"高雄市明義國中","city":"高雄市"},{"id":14,"seq":381,"name":"羅于翔","school":"高雄市苓雅國中","city":"高雄市"},{"id":15,"seq":382,"name":"吳羿玄","school":"高雄市鳳林國中","city":"高雄市"},{"id":16,"seq":383,"name":"李泓佑","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":17,"seq":384,"name":"谷定康","school":"花蓮縣花崗國中","city":"花蓮縣"}]},"國女組_第一量級":{"group":"國女組","level":"第一量級","type":"對打","players":[{"id":0,"seq":416,"name":"鄧奕涵","school":"臺北市中正國中","city":"臺北市"},{"id":1,"seq":417,"name":"蘇芸霈","school":"臺北市中正國中","city":"臺北市"},{"id":2,"seq":418,"name":"李沛珍","school":"臺北市民權國中","city":"臺北市"},{"id":3,"seq":419,"name":"簡倚希","school":"新北市五峰國中","city":"新北市"},{"id":4,"seq":420,"name":"李貞霈","school":"新北市自強國中","city":"新北市"},{"id":5,"seq":421,"name":"蘇晴葳","school":"新北市重慶國中","city":"新北市"},{"id":6,"seq":422,"name":"李亞儒","school":"桃園市東興國中","city":"桃園市"},{"id":7,"seq":423,"name":"黃千秦","school":"桃園市過嶺國中","city":"桃園市"},{"id":8,"seq":424,"name":"劉玥希","school":"桃園市復旦高中","city":"桃園市"},{"id":9,"seq":425,"name":"高憶娟","school":"苗栗縣建國國中","city":"苗栗縣"},{"id":10,"seq":426,"name":"王妍雅","school":"苗栗縣興華高中","city":"苗栗縣"},{"id":11,"seq":427,"name":"朱蕙茹","school":"臺中市育英國中","city":"臺中市"},{"id":12,"seq":428,"name":"馬冠嫻","school":"臺中市育英國中","city":"臺中市"},{"id":13,"seq":429,"name":"賴品安","school":"臺中市長億高中","city":"臺中市"},{"id":14,"seq":430,"name":"周汪俞","school":"彰化縣信義國中小","city":"彰化縣"},{"id":15,"seq":431,"name":"林家嘉","school":"彰化縣信義國中小","city":"彰化縣"},{"id":16,"seq":432,"name":"黃妙善","school":"南投縣旭光高中","city":"南投縣"},{"id":17,"seq":433,"name":"張維紜","school":"臺南市大灣高中","city":"臺南市"},{"id":18,"seq":434,"name":"林潔𡟯","school":"臺南市民德國中","city":"臺南市"},{"id":19,"seq":435,"name":"吳怡臻","school":"高雄市小港國中","city":"高雄市"},{"id":20,"seq":436,"name":"劉亭希","school":"高雄市明華國中","city":"高雄市"},{"id":21,"seq":437,"name":"吳苡彤","school":"高雄市鳳林國中","city":"高雄市"},{"id":22,"seq":438,"name":"李睿敏","school":"屏東縣中正國中","city":"屏東縣"},{"id":23,"seq":439,"name":"邱奕菲","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":24,"seq":440,"name":"莊可凡","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":25,"seq":441,"name":"楊妤婷","school":"花蓮縣花崗國中","city":"花蓮縣"}]},"國女組_第二量級":{"group":"國女組","level":"第二量級","type":"對打","players":[{"id":0,"seq":442,"name":"黃暄晴","school":"臺北市東山高中","city":"臺北市"},{"id":1,"seq":443,"name":"李欣","school":"臺北市天母國中","city":"臺北市"},{"id":2,"seq":444,"name":"張可昕","school":"臺北市民權國中","city":"臺北市"},{"id":3,"seq":445,"name":"何宇晴","school":"新北市五峰國中","city":"新北市"},{"id":4,"seq":446,"name":"林潔綾","school":"桃園市東興國中","city":"桃園市"},{"id":5,"seq":447,"name":"吳雨瑄","school":"桃園市過嶺國中","city":"桃園市"},{"id":6,"seq":448,"name":"楊子嫻","school":"桃園市過嶺國中","city":"桃園市"},{"id":7,"seq":449,"name":"林毓晴","school":"新竹市三民國中","city":"新竹市"},{"id":8,"seq":450,"name":"莊詠涵","school":"新竹市三民國中","city":"新竹市"},{"id":9,"seq":451,"name":"曾渝媗","school":"苗栗縣君毅高中","city":"苗栗縣"},{"id":10,"seq":452,"name":"石誼萱","school":"臺中市育英國中","city":"臺中市"},{"id":11,"seq":453,"name":"陳妍菁","school":"臺中市育英國中","city":"臺中市"},{"id":12,"seq":454,"name":"吳柔蓁","school":"臺中市東峰國中","city":"臺中市"},{"id":13,"seq":455,"name":"林榆袀","school":"彰化縣精誠高中","city":"彰化縣"},{"id":14,"seq":456,"name":"金妍希","school":"南投縣旭光高中","city":"南投縣"},{"id":15,"seq":457,"name":"許舒妍","school":"南投縣旭光高中","city":"南投縣"},{"id":16,"seq":458,"name":"陳杏媛","school":"南投縣旭光高中","city":"南投縣"},{"id":17,"seq":459,"name":"沈菀頤","school":"雲林縣東南國中","city":"雲林縣"},{"id":18,"seq":460,"name":"洪子絜","school":"雲林縣東南國中","city":"雲林縣"},{"id":19,"seq":461,"name":"魏明熙","school":"臺南市德光高中","city":"臺南市"},{"id":20,"seq":462,"name":"邵米谷","school":"臺南市安平國中","city":"臺南市"},{"id":21,"seq":463,"name":"古妍琳","school":"臺南市新興國中","city":"臺南市"},{"id":22,"seq":464,"name":"李喬安","school":"高雄市小港國中","city":"高雄市"},{"id":23,"seq":465,"name":"謝馨妮","school":"高雄市鳳林國中","city":"高雄市"},{"id":24,"seq":466,"name":"陳昀沛","school":"屏東縣中正國中","city":"屏東縣"},{"id":25,"seq":467,"name":"呂湘婕","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":26,"seq":468,"name":"侯兌夏","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":27,"seq":469,"name":"陳姿佑","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":28,"seq":470,"name":"蕭睿彤","school":"宜蘭縣國華國中","city":"宜蘭縣"}]},"國女組_第三量級":{"group":"國女組","level":"第三量級","type":"對打","players":[{"id":0,"seq":471,"name":"嚴巧芸","school":"臺北市民權國中","city":"臺北市"},{"id":1,"seq":472,"name":"陳品蓁","school":"臺北市西湖國中","city":"臺北市"},{"id":2,"seq":473,"name":"林宸妤","school":"臺北市南門國中","city":"臺北市"},{"id":3,"seq":474,"name":"張芯瑀","school":"桃園市東興國中","city":"桃園市"},{"id":4,"seq":475,"name":"吳憶如","school":"桃園市過嶺國中","city":"桃園市"},{"id":5,"seq":476,"name":"蕭家薇","school":"桃園市過嶺國中","city":"桃園市"},{"id":6,"seq":477,"name":"陳羽暄","school":"新竹市三民國中","city":"新竹市"},{"id":7,"seq":478,"name":"游軒綺","school":"新竹市三民國中","city":"新竹市"},{"id":8,"seq":479,"name":"邱瑄柔","school":"臺中市居仁國中","city":"臺中市"},{"id":9,"seq":480,"name":"丁筠如","school":"臺中市東峰國中","city":"臺中市"},{"id":10,"seq":481,"name":"郭泯辛","school":"臺中市長億高中","city":"臺中市"},{"id":11,"seq":482,"name":"黃湘芸","school":"南投縣旭光高中","city":"南投縣"},{"id":12,"seq":483,"name":"林孝璇","school":"雲林縣崇德國中","city":"雲林縣"},{"id":13,"seq":484,"name":"王詩雅","school":"臺南市文賢國中","city":"臺南市"},{"id":14,"seq":485,"name":"林語昕","school":"臺南市南寧高中","city":"臺南市"},{"id":15,"seq":486,"name":"楊雨臻","school":"臺南市後甲國中","city":"臺南市"},{"id":16,"seq":487,"name":"蔡涵芸","school":"高雄市小港國中","city":"高雄市"},{"id":17,"seq":488,"name":"陳昀希","school":"高雄市英明國中","city":"高雄市"},{"id":18,"seq":489,"name":"劉亦淳","school":"高雄市鳳林國中","city":"高雄市"},{"id":19,"seq":490,"name":"田得婕","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":20,"seq":491,"name":"廖家禾","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":21,"seq":492,"name":"鍾宜珊","school":"花蓮縣花崗國中","city":"花蓮縣"}]},"國女組_第四量級":{"group":"國女組","level":"第四量級","type":"對打","players":[{"id":0,"seq":493,"name":"林映恩","school":"臺北市民權國中","city":"臺北市"},{"id":1,"seq":494,"name":"陳宥琳","school":"臺北市民權國中","city":"臺北市"},{"id":2,"seq":495,"name":"嚴郁婷","school":"臺北市民權國中","city":"臺北市"},{"id":3,"seq":496,"name":"劉芷晴","school":"新北市五峰國中","city":"新北市"},{"id":4,"seq":497,"name":"彭嘉婕","school":"桃園市東興國中","city":"桃園市"},{"id":5,"seq":498,"name":"邱韻菁","school":"桃園市過嶺國中","city":"桃園市"},{"id":6,"seq":499,"name":"翁詩晴","school":"桃園市過嶺國中","city":"桃園市"},{"id":7,"seq":500,"name":"陳宇宣","school":"彰化縣信義國中小","city":"彰化縣"},{"id":8,"seq":501,"name":"石妤恩","school":"南投縣旭光高中","city":"南投縣"},{"id":9,"seq":502,"name":"陳杏怡","school":"南投縣旭光高中","city":"南投縣"},{"id":10,"seq":503,"name":"古珉恩","school":"臺南市麻豆國中","city":"臺南市"},{"id":11,"seq":504,"name":"吳彥緹","school":"臺南市新興國中","city":"臺南市"},{"id":12,"seq":505,"name":"王微甯","school":"高雄市小港國中","city":"高雄市"},{"id":13,"seq":506,"name":"李衣婕","school":"高雄市小港國中","city":"高雄市"},{"id":14,"seq":507,"name":"黃靖茹","school":"高雄市鳳林國中","city":"高雄市"},{"id":15,"seq":508,"name":"謝伊","school":"屏東縣中正國中","city":"屏東縣"},{"id":16,"seq":509,"name":"吳若亞","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":17,"seq":510,"name":"林恩歆","school":"花蓮縣花崗國中","city":"花蓮縣"}]},"高男組_個人形":{"group":"高男組","level":"個人形","type":"個人形","players":[{"id":0,"seq":1,"name":"邵宇恩","school":"臺北市中正高中","city":"臺北市"},{"id":1,"seq":2,"name":"陳柏睿","school":"臺北市內湖高中","city":"臺北市"},{"id":2,"seq":3,"name":"羅艾芃","school":"臺北市百齡高中","city":"臺北市"},{"id":3,"seq":4,"name":"黃廷曜","school":"新北市康橋高中","city":"新北市"},{"id":4,"seq":5,"name":"李書景","school":"桃園市永豐高中","city":"桃園市"},{"id":5,"seq":6,"name":"梁祐宸","school":"桃園市陽明高中","city":"桃園市"},{"id":6,"seq":7,"name":"丁愿寶","school":"桃園市新興高中","city":"桃園市"},{"id":7,"seq":8,"name":"陳柏諺","school":"新竹市光復高中","city":"新竹市"},{"id":8,"seq":9,"name":"林柏勳","school":"臺中市長億高中","city":"臺中市"},{"id":9,"seq":10,"name":"莫鈞丞","school":"臺中市長億高中","city":"臺中市"},{"id":10,"seq":11,"name":"黃軍翰","school":"臺中市長億高中","city":"臺中市"},{"id":11,"seq":12,"name":"黃彥綸","school":"彰化縣彰化高中","city":"彰化縣"},{"id":12,"seq":13,"name":"蘇羿華","school":"彰化縣彰化高中","city":"彰化縣"},{"id":13,"seq":14,"name":"謝建緯","school":"彰化縣精誠高中","city":"彰化縣"},{"id":14,"seq":15,"name":"全鈞成","school":"南投縣旭光高中","city":"南投縣"},{"id":15,"seq":16,"name":"洪于哲","school":"南投縣旭光高中","city":"南投縣"},{"id":16,"seq":17,"name":"洪翊傑","school":"南投縣旭光高中","city":"南投縣"},{"id":17,"seq":18,"name":"康峻澤","school":"雲林縣虎尾農工","city":"雲林縣"},{"id":18,"seq":19,"name":"包宥恩","school":"臺南市長榮女中","city":"臺南市"},{"id":19,"seq":20,"name":"蘇黃鈞","school":"臺南市臺南海事","city":"臺南市"},{"id":20,"seq":21,"name":"黃子軒","school":"臺南市非學隊","city":"臺南市"},{"id":21,"seq":22,"name":"吳駿皓","school":"高雄市中山工商","city":"高雄市"},{"id":22,"seq":23,"name":"鄭閎壬","school":"高雄市中山工商","city":"高雄市"},{"id":23,"seq":24,"name":"吳浚合","school":"高雄市左營高中","city":"高雄市"},{"id":24,"seq":25,"name":"賴信丞","school":"花蓮縣花蓮高工","city":"花蓮縣"},{"id":25,"seq":26,"name":"鍾旻宸","school":"花蓮縣花蓮高商","city":"花蓮縣"}]},"高女組_個人形":{"group":"高女組","level":"個人形","type":"個人形","players":[{"id":0,"seq":128,"name":"陳柏臻","school":"臺北市內湖高中","city":"臺北市"},{"id":1,"seq":129,"name":"黃子晽","school":"臺北市復興高中","city":"臺北市"},{"id":2,"seq":130,"name":"廖俞婷","school":"臺北市復興高中","city":"臺北市"},{"id":3,"seq":131,"name":"郭恩瑜","school":"新北市安康高中","city":"新北市"},{"id":4,"seq":132,"name":"陳姸廷","school":"新北市新北高中","city":"新北市"},{"id":5,"seq":133,"name":"吳于婕","school":"桃園市育達高中","city":"桃園市"},{"id":6,"seq":134,"name":"王妍心","school":"桃園市中壢高商","city":"桃園市"},{"id":7,"seq":135,"name":"黃梓旋","school":"桃園市中壢高商","city":"桃園市"},{"id":8,"seq":136,"name":"周秭誼","school":"新竹市磐石高中","city":"新竹市"},{"id":9,"seq":137,"name":"吳姗庭","school":"新竹市新竹女中","city":"新竹市"},{"id":10,"seq":138,"name":"羅以晴","school":"苗栗縣苗栗農工","city":"苗栗縣"},{"id":11,"seq":139,"name":"古恩蓉","school":"臺中市長億高中","city":"臺中市"},{"id":12,"seq":140,"name":"張子淇","school":"臺中市長億高中","city":"臺中市"},{"id":13,"seq":141,"name":"鄧叔蓁","school":"臺中市長億高中","city":"臺中市"},{"id":14,"seq":142,"name":"黃靖甯","school":"彰化縣精誠高中","city":"彰化縣"},{"id":15,"seq":143,"name":"許墐容","school":"彰化縣二林高中","city":"彰化縣"},{"id":16,"seq":144,"name":"林婷潔","school":"南投縣旭光高中","city":"南投縣"},{"id":17,"seq":145,"name":"高羽歆","school":"南投縣旭光高中","city":"南投縣"},{"id":18,"seq":146,"name":"黃子耘","school":"雲林縣虎尾農工","city":"雲林縣"},{"id":19,"seq":147,"name":"黃子芸","school":"臺南市慈濟高中","city":"臺南市"},{"id":20,"seq":148,"name":"郭晉萱","school":"臺南市成大南工","city":"臺南市"},{"id":21,"seq":149,"name":"林芊逸","school":"臺南市臺南高商","city":"臺南市"},{"id":22,"seq":150,"name":"林庭妍","school":"高雄市中山工商","city":"高雄市"},{"id":23,"seq":151,"name":"潘榆蓁","school":"高雄市中山工商","city":"高雄市"},{"id":24,"seq":152,"name":"吳宇喬","school":"高雄市小港高中","city":"高雄市"},{"id":25,"seq":153,"name":"莊媛婷","school":"花蓮縣四維高中","city":"花蓮縣"}]},"國男組_個人形":{"group":"國男組","level":"個人形","type":"個人形","players":[{"id":0,"seq":232,"name":"徐晨舫","school":"臺北市中正國中","city":"臺北市"},{"id":1,"seq":233,"name":"曾祐威","school":"臺北市民權國中","city":"臺北市"},{"id":2,"seq":234,"name":"蕭弘易","school":"臺北市民權國中","city":"臺北市"},{"id":3,"seq":235,"name":"李承濬","school":"新北市五峰國中","city":"新北市"},{"id":4,"seq":236,"name":"陳景紳","school":"新北市五峰國中","city":"新北市"},{"id":5,"seq":237,"name":"吳宇辰","school":"新北市鳳鳴國中","city":"新北市"},{"id":6,"seq":238,"name":"李書豪","school":"桃園市東興國中","city":"桃園市"},{"id":7,"seq":239,"name":"朱震桓","school":"桃園市過嶺國中","city":"桃園市"},{"id":8,"seq":240,"name":"陳詳尹","school":"桃園市過嶺國中","city":"桃園市"},{"id":9,"seq":241,"name":"沈之宥","school":"新竹市三民國中","city":"新竹市"},{"id":10,"seq":242,"name":"姜宥霆","school":"新竹市三民國中","city":"新竹市"},{"id":11,"seq":243,"name":"柯典言","school":"新竹市三民國中","city":"新竹市"},{"id":12,"seq":244,"name":"吳柏沅","school":"苗栗縣興華高中","city":"苗栗縣"},{"id":13,"seq":245,"name":"金城衛","school":"臺中市育英國中","city":"臺中市"},{"id":14,"seq":246,"name":"梁煒德","school":"臺中市育英國中","city":"臺中市"},{"id":15,"seq":247,"name":"陳崴翔","school":"臺中市育英國中","city":"臺中市"},{"id":16,"seq":248,"name":"劉泓毅","school":"彰化縣大村國中","city":"彰化縣"},{"id":17,"seq":249,"name":"蘇啓鳴","school":"彰化縣員林國中","city":"彰化縣"},{"id":18,"seq":250,"name":"幸維恩","school":"南投縣旭光高中","city":"南投縣"},{"id":19,"seq":251,"name":"林隆賀","school":"南投縣旭光高中","city":"南投縣"},{"id":20,"seq":252,"name":"謝浩恩","school":"南投縣旭光高中","city":"南投縣"},{"id":21,"seq":253,"name":"王子紘","school":"雲林縣虎尾國中","city":"雲林縣"},{"id":22,"seq":254,"name":"林聖耀","school":"雲林縣崇德國中","city":"雲林縣"},{"id":23,"seq":255,"name":"陳麒煥","school":"雲林縣崇德國中","city":"雲林縣"},{"id":24,"seq":256,"name":"黃禹勳","school":"臺南市永仁高中","city":"臺南市"},{"id":25,"seq":257,"name":"蔡昌遠","school":"臺南市永仁高中","city":"臺南市"},{"id":26,"seq":258,"name":"林承漢","school":"臺南市海佃國中","city":"臺南市"},{"id":27,"seq":259,"name":"陳冠廷","school":"高雄市七賢國中","city":"高雄市"},{"id":28,"seq":260,"name":"康裕維","school":"高雄市大寮國中","city":"高雄市"},{"id":29,"seq":261,"name":"張簡鎮宇","school":"高雄市明華國中","city":"高雄市"},{"id":30,"seq":262,"name":"林品澤","school":"屏東縣中正國中","city":"屏東縣"},{"id":31,"seq":263,"name":"陳韋誌","school":"屏東縣中正國中","city":"屏東縣"},{"id":32,"seq":264,"name":"黃耀進","school":"屏東縣中正國中","city":"屏東縣"},{"id":33,"seq":265,"name":"余承至","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":34,"seq":266,"name":"吳豐邑","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":35,"seq":267,"name":"連律維","school":"花蓮縣花崗國中","city":"花蓮縣"},{"id":36,"seq":268,"name":"李承叡","school":"宜蘭縣宜蘭國中","city":"宜蘭縣"},{"id":37,"seq":269,"name":"李毓宭","school":"宜蘭縣員山國中","city":"宜蘭縣"},{"id":38,"seq":270,"name":"陳以翔","school":"宜蘭縣國華國中","city":"宜蘭縣"}]},"國女組_個人形":{"group":"國女組","level":"個人形","type":"個人形","players":[{"id":0,"seq":385,"name":"蔡芷妍","school":"臺北市中正國中","city":"臺北市"},{"id":1,"seq":386,"name":"李欣","school":"臺北市天母國中","city":"臺北市"},{"id":2,"seq":387,"name":"林映恩","school":"臺北市民權國中","city":"臺北市"},{"id":3,"seq":388,"name":"曾雯靖","school":"新北市永和國中","city":"新北市"},{"id":4,"seq":389,"name":"吳恩典","school":"新北市自強國中","city":"新北市"},{"id":5,"seq":390,"name":"陳薇帆","school":"新北市忠孝國中","city":"新北市"},{"id":6,"seq":391,"name":"黃千秦","school":"桃園市過嶺國中","city":"桃園市"},{"id":7,"seq":392,"name":"蕭家薇","school":"桃園市過嶺國中","city":"桃園市"},{"id":8,"seq":393,"name":"劉玥希","school":"桃園市復旦高中","city":"桃園市"},{"id":9,"seq":394,"name":"陳羽暄","school":"新竹市三民國中","city":"新竹市"},{"id":10,"seq":395,"name":"曾渝媗","school":"苗栗縣君毅高中","city":"苗栗縣"},{"id":11,"seq":396,"name":"王妍雅","school":"苗栗縣興華高中","city":"苗栗縣"},{"id":12,"seq":397,"name":"陳妍菁","school":"臺中市育英國中","city":"臺中市"},{"id":13,"seq":398,"name":"賴忻怡","school":"臺中市育英國中","city":"臺中市"},{"id":14,"seq":399,"name":"顏采容","school":"臺中市育英國中","city":"臺中市"},{"id":15,"seq":400,"name":"林榆袀","school":"彰化縣精誠高中","city":"彰化縣"},{"id":16,"seq":401,"name":"金妍希","school":"南投縣旭光高中","city":"南投縣"},{"id":17,"seq":402,"name":"黃妙善","school":"南投縣旭光高中","city":"南投縣"},{"id":18,"seq":403,"name":"黃湘芸","school":"南投縣旭光高中","city":"南投縣"},{"id":19,"seq":404,"name":"沈菀頤","school":"雲林縣東南國中","city":"雲林縣"},{"id":20,"seq":405,"name":"洪子絜","school":"雲林縣東南國中","city":"雲林縣"},{"id":21,"seq":406,"name":"林孝璇","school":"雲林縣崇德國中","city":"雲林縣"},{"id":22,"seq":407,"name":"張維紜","school":"臺南市大灣高中","city":"臺南市"},{"id":23,"seq":408,"name":"張昀涵","school":"臺南市安南國中","city":"臺南市"},{"id":24,"seq":409,"name":"楊雨臻","school":"臺南市後甲國中","city":"臺南市"},{"id":25,"seq":410,"name":"劉亭希","school":"高雄市明華國中","city":"高雄市"},{"id":26,"seq":411,"name":"黃伃屏","school":"高雄市英明國中","city":"高雄市"},{"id":27,"seq":412,"name":"謝馨妮","school":"高雄市鳳林國中","city":"高雄市"},{"id":28,"seq":413,"name":"李睿敏","school":"屏東縣中正國中","city":"屏東縣"},{"id":29,"seq":414,"name":"陳昀沛","school":"屏東縣中正國中","city":"屏東縣"},{"id":30,"seq":415,"name":"謝伊","school":"屏東縣中正國中","city":"屏東縣"}]}};
+const GROUPS=['高男組','高女組','國男組','國女組'];
+const LEVELS=['第一量級','第二量級','第三量級','第四量級','第五量級','個人形'];
+let curG='高男組',curL='第一量級',curAB='A',curBK='高男組_第一量級';
+let STATE={slots:{},winners:{},loserW:{},finals:{},loserMode:{}};
+
+function bk(g,l){return g+'_'+l;}
+function sk(g,l,ab){return g+'_'+l+'_'+ab;}
+function getSlots(k){if(!STATE.slots[k])STATE.slots[k]=new Array(16).fill(null);return STATE.slots[k];}
+function getW(k){
+if(!STATE.winners[k]||!Array.isArray(STATE.winners[k]))
+STATE.winners[k]=[[],[],[],[]].map((_,r)=>new Array(Math.max(1,8>>r)).fill(null));
+return STATE.winners[k];
+}
+function getLW(k){if(!STATE.loserW[k])STATE.loserW[k]=[null,null,null];return STATE.loserW[k];}
+function getFin(bk){return STATE.finals&&STATE.finals[bk]!==undefined?STATE.finals[bk]:null;}
+function getPlayers(bk){return ALL_PLAYERS[bk]?ALL_PLAYERS[bk].players:[];}
+function getP(bk,id){if(id===null||id===undefined||id==='bye')return null;return getPlayers(bk)[id]||null;}
+function getLoserMode(csk){return STATE.loserMode&&STATE.loserMode[csk]?STATE.loserMode[csk]:4;}
+function setLoserMode(ab,mode){
+const csk=curBK+'_'+ab;
+if(!STATE.loserMode)STATE.loserMode={};
+STATE.loserMode[csk]=mode;
+drawLoserSVG(ab);
+renderBronze(ab);
+}
+
+function showPage(name){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.getElementById('page-'+name).classList.add('active');
+document.querySelectorAll('.tab')[name==='setup'?0:1].classList.add('active');
+if(name==='setup')renderSetup();
+if(name==='bracket')renderBP();
+}
+
+function renderSetup(){
+document.getElementById('grp').innerHTML=GROUPS.map(g=>
+`<div class="${g===curG?'active':''}" onclick="setG('${g}')">${g}</div>`).join('');
+document.getElementById('lvl').innerHTML=LEVELS.map(l=>{
+const has=ALL_PLAYERS[bk(curG,l)]?.players.length>0;
+return has?`<div class="${l===curL?'active':''}" onclick="setL('${l}')">${l}</div>`:'';
+}).join('');
+document.getElementById('abA').className=curAB==='A'?'active-a':'';
+document.getElementById('abB').className=curAB==='B'?'active-b':'';
+document.getElementById('st').innerHTML=`出賽位置 — <span style="color:${curAB==='A'?'#2a5caa':'#a0230a'}">${curAB}場</span>`;
+renderPL();renderSL();
+}
+function setG(g){curG=g;curL=LEVELS.find(l=>ALL_PLAYERS[bk(g,l)]?.players.length>0)||LEVELS[0];renderSetup();}
+function setL(l){curL=l;renderSetup();}
+function setAB(ab){curAB=ab;renderSetup();}
+
+function renderPL(){
+const bkey=bk(curG,curL),k=sk(curG,curL,curAB);
+const players=getPlayers(bkey),slots=getSlots(k);
+const used=new Set();
+slots.forEach(s=>{if(typeof s==='number')used.add(s);});
+document.getElementById('pc').textContent=`（共${players.length}人）`;
+document.getElementById('pl').innerHTML=players.map((p,i)=>
+`<div class="pc ${used.has(i)?'used':''}" draggable="true" ondragstart="dS(event,${i})">
+<span class="pn">#${p.seq}</span><span style="font-weight:500">${p.name}</span><span class="ps">${p.school}</span>
+</div>`).join('');
+}
+
+function renderSL(){
+const bkey=bk(curG,curL),k=sk(curG,curL,curAB);
+const slots=getSlots(k),players=getPlayers(bkey);
+document.getElementById('slg').innerHTML=Array.from({length:16},(_,i)=>{
+const v=slots[i],isBye=v==='bye',hasP=typeof v==='number',p=hasP?players[v]:null;
+return `<div class="sr"><span class="sn">${i+1}</span>
+<div class="sb ${v!==null?'filled':''} ${isBye?'is-bye':''}" onclick="openM(${i})" ondragover="event.preventDefault()" ondrop="dD(event,${i})">
+${isBye?'<em>BYE</em>':hasP&&p?`<span class="pn">#${p.seq}</span><span style="font-weight:500;flex:1">${p.name}</span><span class="ps">${p.school}</span>`:'<span style="font-size:11px;opacity:.4">點選</span>'}
+${v!==null?`<button class="c" onclick="clrSL(event,${i})">×</button>`:''}
+</div></div>`;
+}).join('');
+}
+
+let dragPI=null;
+function dS(e,i){dragPI=i;}
+function dD(e,si){e.preventDefault();if(dragPI===null)return;doSetSL(si,dragPI);dragPI=null;}
+
+let modalSlot=null;
+function openM(si){
+modalSlot=si;
+const bkey=bk(curG,curL),k=sk(curG,curL,curAB);
+const players=getPlayers(bkey),slots=getSlots(k);
+const used=new Set();
+slots.forEach((s,idx)=>{if(idx!==si&&typeof s==='number')used.add(s);});
+document.getElementById('mt').textContent=`位置 ${si+1}`;
+document.getElementById('mdo').innerHTML=
+`<div onclick="setSM('bye')"><span class="mn">—</span><em>BYE</em></div>`+
+players.map((p,i)=>`<div class="${used.has(i)?'used':''}" onclick="setSM(${i})">
+<span class="mn">#${p.seq}</span><span style="font-weight:500">${p.name}</span><span class="ms">${p.school}</span></div>`).join('');
+document.getElementById('mo').classList.add('open');
+}
+function closeM(e){if(e&&e.target!==document.getElementById('mo'))return;document.getElementById('mo').classList.remove('open');}
+function setSM(v){doSetSL(modalSlot,v);closeM();}
+
+function doSetSL(si,v){
+const k=sk(curG,curL,curAB);
+getSlots(k)[si]=v;
+STATE.winners[k]=null;STATE.loserW[k]=null;
+if(!STATE.finals)STATE.finals={};
+delete STATE.finals[bk(curG,curL)];
+renderSL();renderPL();
+}
+function clrSL(e,si){e.stopPropagation();doSetSL(si,null);}
+
+function autoF(){
+const bkey=bk(curG,curL),k=sk(curG,curL,curAB);
+const players=getPlayers(bkey);
+const slots=new Array(16).fill('bye');
+for(let i=0;i<Math.min(players.length,16);i++)slots[i]=i;
+STATE.slots[k]=slots;STATE.winners[k]=null;STATE.loserW[k]=null;
+if(!STATE.finals)STATE.finals={};delete STATE.finals[bk(curG,curL)];
+renderSL();renderPL();
+}
+function clrS(){
+const k=sk(curG,curL,curAB);
+STATE.slots[k]=new Array(16).fill(null);STATE.winners[k]=null;STATE.loserW[k]=null;
+renderSL();renderPL();
+}
+function goB(){
+const skA=sk(curG,curL,'A'),skB=sk(curG,curL,'B');
+if(getSlots(skA).every(s=>s===null)&&getSlots(skB).every(s=>s===null)){alert('請先設定A或B場名單');return;}
+curBK=bk(curG,curL);showPage('bracket');
+}
+
+function propagateW(csk){
+const W=getW(csk),slots=getSlots(csk),R=[slots.slice()];
+for(let r=0;r<4;r++){
+const prev=R[r],next=[];
+for(let mi=0;mi<prev.length/2;mi++){
+const val=W[r][mi];
+next.push(val!==null&&val!==undefined?val:null);
+}
+R.push(next);
+}
+return R;
+}
+
+function getChampAndLosers(csk){
+const bkey=csk.slice(0,-2),W=getW(csk),R=propagateW(csk);
+const champ=R[4]?R[4][0]:null;
+if(champ===null||champ===undefined)return{champ:null,losers:[null,null,null,null]};
+const losers=[];
+for(let r=0;r<4;r++){
+const round=R[r];let opp=null;
+for(let i=0;i<round.length;i++){
+if(round[i]===champ){
+const mi=Math.floor(i/2),other=round[mi*2]===champ?round[mi*2+1]:round[mi*2];
+if(typeof other==='number'&&getP(bkey,other))opp=other;
+break;
+}
+}
+losers.push(opp);
+}
+return{champ,losers};
+}
+
+function getLoserPairs(csk){
+const{losers}=getChampAndLosers(csk),LW=getLW(csk);
+const mode=getLoserMode(csk);
+if(mode===3){
+return[
+{top:losers[0],bot:losers[1],winner:LW[0],label:'一敗 vs 二敗'},
+{top:LW[0],bot:losers[2],winner:LW[1],label:'勝者 vs 三敗'},
+{top:LW[1],bot:null,winner:LW[2],label:'銅牌賽'},
+];
+}else{
+return[
+{top:losers[0],bot:losers[1],winner:LW[0],label:'一敗 vs 二敗'},
+{top:LW[0],bot:losers[2],winner:LW[1],label:'勝者 vs 三敗'},
+{top:LW[1],bot:losers[3],winner:LW[2],label:'銅牌賽（vs 四敗）'},
+];
+}
+}
+
+function courtChamp(ab){const R=propagateW(curBK+'_'+ab);return R[4]&&R[4][0]!==undefined?R[4][0]:null;}
+
+function renderBP(){
+const cats=[];
+GROUPS.forEach(g=>LEVELS.forEach(l=>{
+if(ALL_PLAYERS[bk(g,l)]?.players.length>0)cats.push({g,l,k:bk(g,l)});
+}));
+document.getElementById('cbb').innerHTML=cats.map(c=>
+`<button class="cbb ${c.k===curBK?'active':''}" onclick="switchBK('${c.k}')">${c.g} ${c.l}</button>`).join('');
+renderAll();
+}
+function switchBK(k){
+curBK=k;
+['A','B'].forEach(ab=>{
+const csk=curBK+'_'+ab;
+const mode=getLoserMode(csk);
+const radio=document.querySelector(`input[name="loserMode${ab}"][value="${mode}"]`);
+if(radio)radio.checked=true;
+});
+renderAll();
+}
+
+function renderAll(){
+renderFB();renderCourtNow('A');renderCourtNow('B');
+drawWinnerSVG('A');drawWinnerSVG('B');
+drawLoserSVG('A');drawLoserSVG('B');
+renderBronze('A');renderBronze('B');
+}
+
+function renderFB(){
+const champA=courtChamp('A'),champB=courtChamp('B');
+const pA=typeof champA==='number'?getP(curBK,champA):null;
+const pB=typeof champB==='number'?getP(curBK,champB):null;
+const fin=getFin(curBK),fWinP=typeof fin==='number'?getP(curBK,fin):null;
+const mkFP=(p,ab,id)=>{
+const canClick=pA&&pB&&!fWinP;
+const wonClass=fin===id?'fp-won':(fWinP&&fin!==id)?'fp-lost':'';
+return p?`<div class="fp fp${ab.toLowerCase()} ${wonClass} ${canClick?'clickable':''}" ${canClick?`onclick="clickFin(${id})"`:''}>
+<div class="fc">${ab}場冠軍</div><div class="fn">${p.name}</div><div class="fsc">${p.school}</div></div>`
+:`<div class="fp fp-empty"><div class="fc">${ab}場冠軍</div><div class="fn">（待定）</div></div>`;
+};
+document.getElementById('fb').innerHTML=`
+<div style="flex:1"><div class="fl">🏆 冠亞賽</div>
+<div style="display:flex;align-items:center;gap:10px">${mkFP(pA,'A',champA)}<div class="vc">VS</div>${mkFP(pB,'B',champB)}</div>
+${!fWinP&&pA&&pB?'<div style="font-size:11px;color:var(--muted);margin-top:4px">點選手晉級｜再點取消</div>':''}
+</div>
+<div class="fr"><div class="fl">${fWinP?'🏆 冠軍':''}</div><div class="fn">${fWinP?fWinP.name:'—'}</div><div class="fsc">${fWinP?fWinP.school:''}</div></div>`;
+}
+
+function clickFin(pid){
+if(!STATE.finals)STATE.finals={};
+const cur=STATE.finals[curBK];
+if(cur===null||cur===undefined){
+STATE.finals[curBK]=pid;
+}else if(cur===pid){
+STATE.finals[curBK]=null;
+}
+renderFB();
+}
+
+function rstF(){if(!STATE.finals)STATE.finals={};STATE.finals[curBK]=null;renderFB();}
+function renderCourtNow(ab){
+const csk=curBK+'_'+ab,champ=courtChamp(ab),p=typeof champ==='number'?getP(curBK,champ):null;
+const el=document.getElementById('now'+ab);
+if(p){el.innerHTML=`<strong style="color:var(--green)">🏆 ${p.name}</strong> <span style="font-size:10px">${p.school}</span>`;}
+else{el.textContent='尚未開始';}
+}
+function renderBronze(ab){
+const LW=getLW(curBK+'_'+ab),p=typeof LW[2]==='number'?getP(curBK,LW[2]):null;
+const box=document.getElementById('bronze'+ab);
+if(p){box.style.display='block';document.getElementById('bn'+ab).textContent=p.name;document.getElementById('bs'+ab).textContent=p.school;}
+else box.style.display='none';
+}
+
+const BW=148,BH=34,VG=3,RPAD=28;
+function drawWinnerSVG(ab){
+const csk=curBK+'_'+ab,bkey=curBK,R=propagateW(csk),W=getW(csk);
+const ACCENT=ab==='A'?'#2a5caa':'#a0230a',ROWS=16,ROUNDS=4;
+const totalH=ROWS*(BH+VG)+38,totalW=ROUNDS*(BW+RPAD)+80;
+const svg=document.getElementById('svgW'+ab);svg.setAttribute('width',totalW);svg.setAttribute('height',totalH);svg.innerHTML='';
+const ns='http://www.w3.org/2000/svg';
+const el=(tag,a)=>{const e=document.createElementNS(ns,tag);Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));return e;};
+const tx=(x,y,s,a={})=>{const t=el('text',{x,y,'font-family':'Noto Sans TC,sans-serif',...a});t.textContent=s;return t;};
+const CGRAY='#e0ddd6',CGR='#1a6e3c',CGRBG='#e6f4ed';
+['第一輪','八強','四強','決賽'].forEach((n,r)=>{svg.appendChild(tx(r*(BW+RPAD)+4+BW/2,14,n,{'text-anchor':'middle','font-size':'10','fill':'#7a776e','font-weight':'500'}));});
+for(let r=0;r<4;r++){
+const round=R[r],n=round.length,x=r*(BW+RPAD)+4,gSize=ROWS/n;
+for(let i=0;i<n;i++){
+const pid=round[i],p=typeof pid==='number'?getP(bkey,pid):null;
+const mi=Math.floor(i/2),isTop=i%2===0;
+const won=W[r]&&W[r][mi]===pid&&typeof pid==='number';
+const lost=W[r]&&W[r][mi]!==null&&W[r][mi]!==undefined&&W[r][mi]!==pid&&typeof pid==='number';
+const isBye=pid==='bye',canClick=p&&(W[r][mi]===null||W[r][mi]===undefined||W[r][mi]===pid);
+const cy=20+((i*gSize+gSize/2-.5)*(BH+VG)),ry=cy-BH/2;
+const fill=won?CGRBG:lost?'#f7f6f2':isBye?'#f0ede8':'#fff';
+const stroke=won?CGR:CGRAY,sw='0.5';
+const rect=el('rect',{x,y:ry,width:BW,height:BH,rx:'5',fill,stroke,'stroke-width':sw});
+if(canClick){rect.style.cursor='pointer';rect.addEventListener('click',()=>clickW(csk,r,mi,pid));}
+svg.appendChild(rect);
+if(p){
+const tf=won?CGR:lost?'#bbb':'#1a1915',op=lost?.4:1;
+svg.appendChild(tx(x+5,cy-6,`#${p.seq}`,{'font-size':'9','fill':lost?'#bbb':'#aaa','opacity':op,'font-family':'DM Mono'}));
+const nt=tx(x+5,cy+5,p.name,{'font-size':'12','fill':tf,'opacity':op,'font-weight':won?'500':'400'});
+if(canClick){nt.style.cursor='pointer';nt.addEventListener('click',()=>clickW(csk,r,mi,pid));}
+svg.appendChild(nt);
+svg.appendChild(tx(x+5,cy+16,p.school,{'font-size':'9','fill':lost?'#ccc':'#aaa','opacity':op}));
+if(won)svg.appendChild(tx(x+BW-10,cy+4,'✓',{'font-size':'11','fill':CGR,'text-anchor':'middle'}));
+}else if(isBye){
+svg.appendChild(tx(x+7,cy+5,'BYE',{'font-size':'12','fill':'#aaa','font-style':'italic'}));
+svg.appendChild(tx(x+7,cy+17,'（點對手晉級）',{'font-size':'9','fill':'#bbb'}));
+}else{svg.appendChild(tx(x+7,cy+5,'—',{'font-size':'12','fill':'#ddd'}));}
+if(r<ROUNDS-1){
+svg.appendChild(el('line',{x1:x+BW,y1:cy,x2:x+BW+RPAD/2,y2:cy,stroke:CGRAY,'stroke-width':'1'}));
+if(isTop&&i+1<n){
+const cy2=20+(((i+1)*gSize+gSize/2-.5)*(BH+VG)),mx=x+BW+RPAD/2;
+svg.appendChild(el('line',{x1:mx,y1:cy,x2:mx,y2:cy2,stroke:CGRAY,'stroke-width':'1'}));
+svg.appendChild(el('line',{x1:mx,y1:(cy+cy2)/2,x2:mx+RPAD/2,y2:(cy+cy2)/2,stroke:CGRAY,'stroke-width':'1'}));
+}
+}
+}
+}
+const cx2=4*(BW+RPAD)+8,fp=R[4]&&typeof R[4][0]==='number'?getP(bkey,R[4][0]):null;
+svg.appendChild(tx(cx2,totalH/2-6,ab+'場冠軍',{'font-size':'10','fill':ACCENT,'font-weight':'700'}));
+svg.appendChild(tx(cx2,totalH/2+10,fp?fp.name:'—',{'font-size':'13','fill':fp?CGR:'#bbb','font-weight':fp?'500':'400'}));
+if(fp)svg.appendChild(tx(cx2,totalH/2+22,fp.school,{'font-size':'9','fill':CGR}));
+}
+
+function clickW(csk,r,mi,pid){
+const W=getW(csk);
+const cur=W[r][mi];
+if(cur===null||cur===undefined){
+W[r][mi]=pid;
+}else if(cur===pid){
+W[r][mi]=null;
+}
+renderAll();
+}
+
+const LBW=140,LBH=34,LVG=2,LRPAD=24;
+function drawLoserSVG(ab){
+const csk=curBK+'_'+ab,bkey=curBK,matches=getLoserPairs(csk);
+const ACCENT=ab==='A'?'#2a5caa':'#a0230a',CGRAY='#e0ddd6',CBRONZE='#b87820',CBRONZE_BG='#f5f0e8';
+const totalW=3*(LBW+LRPAD)+30,totalH=2*(LBH+LVG)+40,svg=document.getElementById('svgL'+ab);
+svg.setAttribute('width',totalW);svg.setAttribute('height',totalH);svg.innerHTML='';
+const ns='http://www.w3.org/2000/svg';
+const el=(tag,a)=>{const e=document.createElementNS(ns,tag);Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));return e;};
+const tx=(x,y,s,a={})=>{const t=el('text',{x,y,'font-family':'Noto Sans TC,sans-serif',...a});t.textContent=s;return t;};
+matches.forEach((m,mi)=>{
+const x=mi*(LBW+LRPAD)+2;
+svg.appendChild(tx(x+LBW/2,13,m.label,{'text-anchor':'middle','font-size':'10','fill':mi===2?CBRONZE:'#7a776e','font-weight':'500'}));
+[m.top,m.bot].forEach((pid,pi)=>{
+if(mi===2&&pi===1&&pid===null)return;
+const p=typeof pid==='number'?getP(bkey,pid):null;
+const cy=18+pi*(LBH+LVG)+LBH/2,ry=cy-LBH/2;
+const won=m.winner===pid&&typeof pid==='number';
+const lost=m.winner!==null&&m.winner!==undefined&&m.winner!==pid&&typeof pid==='number';
+const canClick=p&&((m.winner===null||m.winner===undefined||m.winner===pid)&&(mi<2||(mi===2&&m.bot===null)||(m.top!==null&&m.bot!==null)));
+const fill=won?(mi===2?CBRONZE_BG:'#e6f4ed'):lost?'#f7f6f2':'#fff';
+const stroke=won?(mi===2?CBRONZE:'#1a6e3c'):CGRAY,sw='0.5';
+const rect=el('rect',{x,y:ry,width:LBW,height:LBH,rx:'5',fill,stroke,'stroke-width':sw});
+if(canClick){rect.style.cursor='pointer';rect.addEventListener('click',()=>clickLoser(csk,mi,pid));}
+svg.appendChild(rect);
+if(p){
+const tf=won?(mi===2?CBRONZE:'#1a6e3c'):lost?'#bbb':'#1a1915',op=lost?.4:1;
+const nt=tx(x+6,cy+4,p.name,{'font-size':'12','fill':tf,'opacity':op,'font-weight':won?'500':'400'});
+if(canClick){nt.style.cursor='pointer';nt.addEventListener('click',()=>clickLoser(csk,mi,pid));}
+svg.appendChild(nt);
+svg.appendChild(tx(x+6,cy+16,p.school,{'font-size':'9','fill':lost?'#ccc':'#aaa','opacity':op}));
+if(won&&mi===2)svg.appendChild(tx(x+LBW-12,cy+4,'🥉',{'font-size':'13','text-anchor':'middle'}));
+else if(won)svg.appendChild(tx(x+LBW-10,cy+4,'✓',{'font-size':'11','fill':'#1a6e3c','text-anchor':'middle'}));
+}else{
+const mode=getLoserMode(csk);
+const lbl=mi===0?(pi===0?'一敗':'二敗'):pi===0?'上輪勝者':(mi===1?'三敗':(mode===3?'上輪勝者':'四敗'));
+svg.appendChild(tx(x+6,cy+6,lbl,{'font-size':'11','fill':'#bbb','font-style':'italic'}));
+}
+});
+if(mi<2){
+const midY=18+(LBH+LVG)/2+LBH/2;
+svg.appendChild(el('line',{x1:x+LBW,y1:midY,x2:x+LBW+LRPAD,y2:midY,stroke:CGRAY,'stroke-width':'1'}));
+}
+});
+}
+
+function clickLoser(csk,mi,pid){
+const LW=getLW(csk);
+const cur=LW[mi];
+if(cur===null||cur===undefined){
+LW[mi]=pid;
+}else if(cur===pid){
+LW[mi]=null;
+}
+renderAll();
+}
+
+function rstC(ab){
+if(!confirm('重置'+ab+'場所有賽程？'))return;
+const csk=curBK+'_'+ab;
+STATE.winners[csk]=null;STATE.loserW[csk]=null;
+if(!STATE.finals)STATE.finals={};STATE.finals[curBK]=null;
+renderAll();
+}
+
+renderSetup();
+</script>
+</body>
+</html>
